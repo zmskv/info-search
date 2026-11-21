@@ -1,0 +1,89 @@
+\documentclass[12pt,a4paper]{article}
+\input{../../lab7-8/report/common.tex}
+\input{../../lab4/report/results.tex}
+\usepackage{csquotes,listings,longtable}
+
+\graphicspath{{../../lab5/report/}}
+\setcounter{tocdepth}{1}
+\setlength{\LTcapwidth}{\textwidth}
+\lstset{basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,
+        keepspaces=true,showstringspaces=false}
+\newcommand{\CWHeader}[1]{\section{Задание}}
+\makeatletter
+\newcommand{\reportcontents}{%
+  \clearpage
+  \section*{\makebox[\dimexpr\linewidth-2\parindent\relax][c]{СОДЕРЖАНИЕ}}%
+  \@starttoc{toc}%
+}
+\makeatother
+
+\begin{document}
+\labtitle[Лабораторные работы]{3--5}{Токенизация, стемминг и закон Ципфа}
+
+\reportcontents
+
+\reportheading{ВВЕДЕНИЕ}
+
+Работы 3--5 посвящены лингвистической подготовке корпуса для поисковой
+системы. Требования приведены в материалах курса~\cite{course,linguistics}.
+Токенизатор выделяет термы, которые затем поступают в индекс и в программу
+подсчёта частот. Стеммер сводит русские словоформы к общей основе. График
+частот позволяет сравнить распределение терминов с законом Ципфа.
+
+В работе 3 сохранены измерения исходного прогона токенизации.
+В работах 4 и 5 тот же токенизатор использован в последующем прогоне.
+Качество поиска оценивалось на запросах и разметке работы 6.
+
+\labsection{Лабораторная работа 3. Токенизация}
+\begingroup
+\let\section\subsection
+\let\subsection\subsubsection
+\let\pagebreak\relax
+\input{../../lab3/report/src/problem.tex}
+При разработке использованы изложение основ информационного
+поиска~\cite{manning}, корпус русской Википедии~\cite{wikipedia},
+документация регулярных выражений Python~\cite{pyre} и рекомендации
+по разбиению текста Unicode~\cite{unicode}.
+\input{tokenization.tex}
+\input{../../lab3/report/src/thinks.tex}
+\endgroup
+
+\labsection{Лабораторная работа 4. Стемминг}
+\begingroup
+\let\section\subsection
+\input{../../lab4/report/body.tex}
+\endgroup
+
+\labsection{Лабораторная работа 5. Закон Ципфа}
+\begingroup
+\let\section\subsection
+\input{../../lab5/report/body.tex}
+\endgroup
+
+\reportheading{ЗАКЛЮЧЕНИЕ}
+
+Единая токенизация позволяет сопоставлять данные частотного анализа
+с термами, которые попадают в поисковый индекс. При этом для анализа
+распределения важны исходные словоформы. Для поиска полезно объединять
+их по основам и учитывать точные совпадения при формировании выдачи.
+Эти два режима используют общие правила выделения токенов.
+
+\begin{thebibliography}{9}
+\courseentry
+\linguisticsentry
+\bibitem{manning}
+Маннинг К. Д., Рагхаван П., Шютце Х. Введение в информационный поиск.
+М. : Вильямс, 2011. 528 с.
+\bibitem{wikipedia}
+Википедия : свободная энциклопедия.
+URL: \url{https://ru.wikipedia.org/} (дата обращения: 21.11.2026).
+\bibitem{pyre}
+re. Regular expression operations // Python Documentation : сайт.
+URL: \url{https://docs.python.org/3/library/re.html} (дата обращения: 21.11.2026).
+\bibitem{unicode}
+Unicode Standard Annex \#29. Unicode Text Segmentation // Unicode : сайт.
+URL: \url{https://unicode.org/reports/tr29/} (дата обращения: 21.11.2026).
+\snowballentry
+\end{thebibliography}
+
+\end{document}

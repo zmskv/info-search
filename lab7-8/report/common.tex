@@ -1,0 +1,130 @@
+\usepackage[a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm,footskip=10mm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\IfFontExistsTF{Courier New}{\setmonofont{Courier New}[Scale=0.88]}{\setmonofont{DejaVu Sans Mono}[Scale=0.84]}
+\usepackage{babel}
+\babelprovide[main,import]{russian}
+\usepackage{amsmath,array,booktabs,caption,graphicx,indentfirst,setspace}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdflang={ru},pdfauthor={П. А. Земсков}}
+\onehalfspacing
+\setlength{\parindent}{12.5mm}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.12}
+\DeclareCaptionLabelSeparator{gostdash}{\space\textendash\space}
+\captionsetup{hypcap=false,labelsep=gostdash,font={normalsize,singlespacing}}
+\captionsetup[table]{name=Таблица,singlelinecheck=false,justification=raggedright}
+\captionsetup[figure]{name=Рисунок,justification=centering}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+
+\makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{\parindent}%
+  {2.4ex plus 0.4ex}{1.1ex}{\normalfont\normalsize\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{\parindent}%
+  {1.9ex plus 0.4ex}{0.8ex}{\normalfont\normalsize\bfseries}}
+\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\parindent}%
+  {1.7ex plus 0.3ex}{0.7ex}{\normalfont\normalsize\bfseries}}
+\makeatother
+\newcommand{\labsection}[1]{\clearpage\section{#1}}
+\newcommand{\reportheading}[1]{%
+  \clearpage
+  \phantomsection
+  \addcontentsline{toc}{section}{#1}%
+  \section*{\makebox[\dimexpr\linewidth-2\parindent\relax][c]{#1}}%
+}
+\newenvironment{reporttable}[2]{%
+  \par\addvspace{\medskipamount}\noindent
+  \begin{minipage}{\linewidth}
+  \singlespacing
+  \captionof{table}{#1}\label{#2}%
+  \centering
+}{%
+  \end{minipage}\par\addvspace{\medskipamount}
+}
+\newenvironment{reportfigure}[2]{%
+  \par\addvspace{\medskipamount}\noindent
+  \begin{minipage}{\linewidth}
+  \centering
+  \def\figuretitle{#1}\def\figurekey{#2}%
+}{%
+  \captionof{figure}{\figuretitle}\label{\figurekey}%
+  \end{minipage}\par\addvspace{\medskipamount}
+}
+
+\newcommand{\labtitle}[3][Лабораторная работа]{%
+  \hypersetup{pdftitle={#1 № #2. #3}}
+  \begin{titlepage}
+    \singlespacing
+    \vspace*{15mm}
+    \begin{center}
+      \bfseries
+      {\Large Московский авиационный институт\\
+      (национальный исследовательский университет)\par}
+      \vspace{48pt}
+      {\large Факультет информационных технологий и прикладной\\
+      математики\par}
+      \vspace{36pt}
+      {\large Кафедра вычислительной математики и~программирования\par}
+      \vspace{48pt}
+      #1 №~#2 по курсу «Информационный поиск»\par
+      \vspace{0.6em}
+      «#3»\par
+    \end{center}
+    \vspace{72pt}
+    \begin{flushright}
+      \begin{tabular}{rl}
+        Студент: & П.\,А. Земсков \\
+        Преподаватель: & А.\,А. Кухтичев \\
+        Группа: & М8О-401Б-23 \\
+        Дата: & 21.11.2026 \\
+        Оценка: & \\
+        Подпись: & \\
+      \end{tabular}
+    \end{flushright}
+    \vfill
+    \begin{center}\bfseries Москва, 2026\end{center}
+    \vspace*{18mm}
+  \end{titlepage}
+  \setcounter{page}{2}
+}
+
+\renewenvironment{thebibliography}[1]{%
+  \reportheading{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}%
+  \list{\arabic{enumiv}}{%
+    \usecounter{enumiv}%
+    \setlength{\labelwidth}{1em}%
+    \setlength{\labelsep}{0.6em}%
+    \setlength{\leftmargin}{0pt}%
+    \setlength{\itemindent}{\dimexpr\parindent+\labelwidth+\labelsep\relax}%
+    \setlength{\itemsep}{0pt}%
+    \setlength{\parsep}{0pt}%
+  }%
+  \raggedright
+}{\endlist}
+
+\newcommand{\courseentry}{%
+  \bibitem{course}
+  Материалы курса «Информационный поиск» / МАИ // GitHub : сайт.
+  URL: \url{https://github.com/toshunster/MAI-IR} (дата обращения: 21.11.2026).
+}
+\newcommand{\assignmententry}{%
+  \bibitem{assignment}
+  Кухтичев А. А. Информационный поиск и обработка естественно-языковых текстов :
+  задания. Версия от 15.03.2021 // GitHub : сайт.
+  URL: \href{https://github.com/toshunster/MAI-IR/blob/main/\%D0\%97\%D0\%B0\%D0\%B4\%D0\%B0\%D0\%BD\%D0\%B8\%D1\%8F-2021.pdf}{\nolinkurl{https://github.com/toshunster/MAI-IR/blob/main/Задания-2021.pdf}}
+  (дата обращения: 21.11.2026).
+}
+\newcommand{\snowballentry}{%
+  \bibitem{snowball}
+  Russian stemming algorithm // Snowball : сайт.
+  URL: \url{https://snowballstem.org/algorithms/russian/stemmer.html}
+  (дата обращения: 21.11.2026).
+}
+\newcommand{\linguisticsentry}{%
+  \bibitem{linguistics}
+  Домашнее задание № 3 // Информационный поиск / МАИ. GitHub : сайт.
+  URL: \url{https://github.com/toshunster/MAI-IR/blob/main/lesson-04/homework.md}
+  (дата обращения: 21.11.2026).
+}
+\newcommand{\code}[1]{\texttt{#1}}

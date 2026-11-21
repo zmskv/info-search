@@ -1,0 +1,48 @@
+x-mongo: &mongo
+  image: mongo:8.0
+  networks: [corpus]
+
+services:
+  config:
+    <<: *mongo
+    command: [mongod, --configsvr, --replSet, config-rs, --bind_ip_all,
+              --port, "27019", --wiredTigerCacheSizeGB, "0.25"]
+    volumes:
+      - config:/data/configdb
+
+  shard-a:
+    <<: *mongo
+    command: [mongod, --shardsvr, --replSet, shard-a-rs, --bind_ip_all,
+              --port, "27018", --wiredTigerCacheSizeGB, "0.5"]
+    volumes:
+      - shard-a:/data/db
+
+  shard-b:
+    <<: *mongo
+    command: [mongod, --shardsvr, --replSet, shard-b-rs, --bind_ip_all,
+              --port, "27018", --wiredTigerCacheSizeGB, "0.5"]
+    volumes:
+      - shard-b:/data/db
+
+  router:
+    <<: *mongo
+    command: [mongos, --configdb, "config-rs/config:27019", --bind_ip_all, --port, "27017"]
+    depends_on: [config]
+    ports:
+      - "127.0.0.1:${MAI_MONGO_PORT:-27118}:27017"
+
+  init:
+    <<: *mongo
+    depends_on: [config, shard-a, shard-b, router]
+    entrypoint: [bash, /init.sh]
+    volumes:
+      - ./init.sh:/init.sh:ro
+
+networks:
+  corpus:
+    driver: bridge
+
+volumes:
+  config:
+  shard-a:
+  shard-b:

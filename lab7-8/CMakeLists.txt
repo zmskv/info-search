@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.18)
+project(MaiBooleanIndex LANGUAGES C CXX)
+
+add_library(index_core STATIC index.c search.c)
+target_include_directories(index_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_features(index_core PUBLIC c_std_11)
+target_compile_definitions(index_core PRIVATE _POSIX_C_SOURCE=200809L)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(index_unit_tests tests/index_test.cpp)
+    target_link_libraries(index_unit_tests PRIVATE index_core)
+    target_compile_features(index_unit_tests PRIVATE cxx_std_17)
+    foreach(test IN ITEMS format catalog postings intersection union complement phrase invalid)
+        add_test(NAME core.${test} COMMAND index_unit_tests ${test})
+    endforeach()
+endif()

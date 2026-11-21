@@ -1,0 +1,9 @@
+test_empty_top_and_fixed_precision_denominator (__main__.MetricPipelineTests.test_empty_top_and_fixed_precision_denominator) ... ok
+test_full_cli_run (__main__.MetricPipelineTests.test_full_cli_run) ... ok
+test_metrics_on_known_order (__main__.MetricPipelineTests.test_metrics_on_known_order) ... ok
+test_missing_judgment_is_rejected (__main__.MetricPipelineTests.test_missing_judgment_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.312s
+
+OK

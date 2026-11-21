@@ -1,0 +1,39 @@
+{
+  "stem": {
+    "documents": 30000,
+    "terms": 545506,
+    "positions": 17868834,
+    "pairs": 8754608,
+    "term_chars": 4624172,
+    "term_bytes": 7601876,
+    "mode": "stem",
+    "text_bytes": 233017553,
+    "index_bytes": 157362149,
+    "seconds": 51.45577262500046,
+    "max_resident_bytes": 291995648
+  },
+  "exact": {
+    "documents": 30000,
+    "terms": 878083,
+    "positions": 17868834,
+    "pairs": 10353966,
+    "term_chars": 8062516,
+    "term_bytes": 14478564,
+    "mode": "exact",
+    "text_bytes": 233017553,
+    "index_bytes": 166899453,
+    "seconds": 44.83970420900005
+  },
+  "database": {
+    "version": "8.0.38",
+    "collection": "mai_ir.articles",
+    "documents": 30000,
+    "shard_key": {
+      "_id": "hashed"
+    },
+    "shards": {
+      "shard-a": 15044,
+      "shard-b": 14956
+    }
+  }
+}

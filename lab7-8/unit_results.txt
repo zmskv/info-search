@@ -1,0 +1,19 @@
+Test project /Users/zmskv/Documents/info-search/lab7-8/build/ctest
+    Start 1: core.format
+1/8 Test #1: core.format ......................   Passed    0.16 sec
+    Start 2: core.catalog
+2/8 Test #2: core.catalog .....................   Passed    0.01 sec
+    Start 3: core.postings
+3/8 Test #3: core.postings ....................   Passed    0.01 sec
+    Start 4: core.intersection
+4/8 Test #4: core.intersection ................   Passed    0.00 sec
+    Start 5: core.union
+5/8 Test #5: core.union .......................   Passed    0.00 sec
+    Start 6: core.complement
+6/8 Test #6: core.complement ..................   Passed    0.00 sec
+    Start 7: core.phrase
+7/8 Test #7: core.phrase ......................   Passed    0.00 sec
+    Start 8: core.invalid
+8/8 Test #8: core.invalid .....................   Passed    0.00 sec
+100% tests passed out of 8
+Total Test time (real) =   0.20 sec
