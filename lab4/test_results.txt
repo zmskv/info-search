@@ -1,9 +1,8 @@
-test_known_collisions_and_missed_forms (__main__.StemmerTests.test_known_collisions_and_missed_forms) ... ok
-test_mixed_tokens_are_preserved (__main__.StemmerTests.test_mixed_tokens_are_preserved) ... ok
-test_nouns_with_yo_and_case_endings (__main__.StemmerTests.test_nouns_with_yo_and_case_endings) ... ok
-test_reflexives_and_verb_suffixes (__main__.StemmerTests.test_reflexives_and_verb_suffixes) ... ok
+CTest / C++17
 
-----------------------------------------------------------------------
-Ran 4 tests in 0.092s
+lab4.nouns	Passed	0.03 sec
+lab4.verbs	Passed	0.04 sec
+lab4.mixed_tokens	Passed	0.04 sec
+lab4.stemmer_limits	Passed	0.04 sec
 
-OK
+100% tests passed out of 4

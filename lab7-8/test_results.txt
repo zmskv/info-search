@@ -1,17 +1,15 @@
-/Users/zmskv/Documents/info-search/lab7-8/build/venv/bin/python test_main.py -v
-test_corrupt_index_is_rejected (__main__.SearchTests.test_corrupt_index_is_rejected) ... ok
-test_cyrillic_and_mode_round_trip (__main__.SearchTests.test_cyrillic_and_mode_round_trip) ... ok
-test_empty_index (__main__.SearchTests.test_empty_index) ... ok
-test_errors_do_not_interrupt_next_request (__main__.SearchTests.test_errors_do_not_interrupt_next_request) ... ok
-test_failed_build_preserves_index (__main__.SearchTests.test_failed_build_preserves_index) ... ok
-test_http_form_escaping_pagination_and_errors (__main__.SearchTests.test_http_form_escaping_pagination_and_errors) ... ok
-test_index_catalog_and_position_counts (__main__.SearchTests.test_index_catalog_and_position_counts) ... ok
-test_intersection_union_precedence_and_parentheses (__main__.SearchTests.test_intersection_union_precedence_and_parentheses) ... ok
-test_phrase_adjacency_and_document_boundary (__main__.SearchTests.test_phrase_adjacency_and_document_boundary) ... ok
-test_preferred_surface_form_preserves_boolean_matches (__main__.SearchTests.test_preferred_surface_form_preserves_boolean_matches) ... ok
-test_unknown_and_complement (__main__.SearchTests.test_unknown_and_complement) ... ok
+CTest / C++17
 
-----------------------------------------------------------------------
-Ran 11 tests in 1.485s
+lab7.catalog_and_counts	Passed	0.11 sec
+lab7.rejected_corrupt_index	Passed	0.11 sec
+lab7.atomic_index_build	Passed	0.11 sec
+lab7.empty_catalog	Passed	0.17 sec
+lab8.boolean_and_precedence	Passed	0.12 sec
+lab8.unknown_and_complement	Passed	0.12 sec
+lab8.phrase_boundary	Passed	0.12 sec
+lab8.normalization_modes	Passed	0.21 sec
+lab8.exact_forms_priority	Passed	0.22 sec
+lab8.recover_after_syntax_error	Passed	0.12 sec
+lab8.http_form_and_pages	Passed	0.15 sec
 
-OK
+100% tests passed out of 11

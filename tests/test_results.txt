@@ -1,0 +1,83 @@
+Test project lab7-8/build/course-tests
+      Start  1: core.format
+ 1/39 Test  #1: core.format .......................   Passed    0.00 sec
+      Start  2: core.catalog
+ 2/39 Test  #2: core.catalog ......................   Passed    0.00 sec
+      Start  3: core.postings
+ 3/39 Test  #3: core.postings .....................   Passed    0.00 sec
+      Start  4: core.intersection
+ 4/39 Test  #4: core.intersection .................   Passed    0.00 sec
+      Start  5: core.union
+ 5/39 Test  #5: core.union ........................   Passed    0.00 sec
+      Start  6: core.complement
+ 6/39 Test  #6: core.complement ...................   Passed    0.00 sec
+      Start  7: core.phrase
+ 7/39 Test  #7: core.phrase .......................   Passed    0.00 sec
+      Start  8: core.invalid
+ 8/39 Test  #8: core.invalid ......................   Passed    0.00 sec
+      Start  9: lab1.extract_html
+ 9/39 Test  #9: lab1.extract_html .................   Passed    0.70 sec
+      Start 10: lab1.api_retry
+10/39 Test #10: lab1.api_retry ....................   Passed    0.12 sec
+      Start 11: lab1.save_documents
+11/39 Test #11: lab1.save_documents ...............   Passed    0.14 sec
+      Start 12: lab2.dedup_and_filters
+12/39 Test #12: lab2.dedup_and_filters ............   Passed    0.23 sec
+      Start 13: lab2.redirect_filter
+13/39 Test #13: lab2.redirect_filter ..............   Passed    0.20 sec
+      Start 14: lab2.resume_queue
+14/39 Test #14: lab2.resume_queue .................   Passed    0.19 sec
+      Start 15: lab2.refresh_changes
+15/39 Test #15: lab2.refresh_changes ..............   Passed    0.20 sec
+      Start 16: lab2.http_retries
+16/39 Test #16: lab2.http_retries .................   Passed    0.20 sec
+      Start 17: lab3.tokens
+17/39 Test #17: lab3.tokens .......................   Passed    0.02 sec
+      Start 18: lab3.options
+18/39 Test #18: lab3.options ......................   Passed    0.02 sec
+      Start 19: lab4.nouns
+19/39 Test #19: lab4.nouns ........................   Passed    0.03 sec
+      Start 20: lab4.verbs
+20/39 Test #20: lab4.verbs ........................   Passed    0.04 sec
+      Start 21: lab4.mixed_tokens
+21/39 Test #21: lab4.mixed_tokens .................   Passed    0.04 sec
+      Start 22: lab4.stemmer_limits
+22/39 Test #22: lab4.stemmer_limits ...............   Passed    0.04 sec
+      Start 23: lab5.ranks_and_frequencies
+23/39 Test #23: lab5.ranks_and_frequencies ........   Passed    0.04 sec
+      Start 24: lab5.empty_corpus
+24/39 Test #24: lab5.empty_corpus .................   Passed    0.04 sec
+      Start 25: lab6.known_ranking
+25/39 Test #25: lab6.known_ranking ................   Passed    0.06 sec
+      Start 26: lab6.empty_and_short_ranking
+26/39 Test #26: lab6.empty_and_short_ranking ......   Passed    0.10 sec
+      Start 27: lab6.full_pool
+27/39 Test #27: lab6.full_pool ....................   Passed    0.06 sec
+      Start 28: lab6.missing_judgment
+28/39 Test #28: lab6.missing_judgment .............   Passed    0.05 sec
+      Start 29: lab7.catalog_and_counts
+29/39 Test #29: lab7.catalog_and_counts ...........   Passed    0.11 sec
+      Start 30: lab7.rejected_corrupt_index
+30/39 Test #30: lab7.rejected_corrupt_index .......   Passed    0.11 sec
+      Start 31: lab7.atomic_index_build
+31/39 Test #31: lab7.atomic_index_build ...........   Passed    0.11 sec
+      Start 32: lab7.empty_catalog
+32/39 Test #32: lab7.empty_catalog ................   Passed    0.17 sec
+      Start 33: lab8.boolean_and_precedence
+33/39 Test #33: lab8.boolean_and_precedence .......   Passed    0.12 sec
+      Start 34: lab8.unknown_and_complement
+34/39 Test #34: lab8.unknown_and_complement .......   Passed    0.12 sec
+      Start 35: lab8.phrase_boundary
+35/39 Test #35: lab8.phrase_boundary ..............   Passed    0.12 sec
+      Start 36: lab8.normalization_modes
+36/39 Test #36: lab8.normalization_modes ..........   Passed    0.21 sec
+      Start 37: lab8.exact_forms_priority
+37/39 Test #37: lab8.exact_forms_priority .........   Passed    0.22 sec
+      Start 38: lab8.recover_after_syntax_error
+38/39 Test #38: lab8.recover_after_syntax_error ...   Passed    0.12 sec
+      Start 39: lab8.http_form_and_pages
+39/39 Test #39: lab8.http_form_and_pages ..........   Passed    0.15 sec
+
+100% tests passed out of 39
+
+Total Test time (real) =   4.10 sec

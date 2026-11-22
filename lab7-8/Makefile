@@ -23,8 +23,8 @@ synthetic:
 stress: build/engine synthetic
 	$(PYTHON) main.py build --corpus "$(CORPUS)" --corpus build/synthetic --index build/stress.idx
 
-test: build/engine
-	$(PYTHON) test_main.py -v
+test:
+	$(MAKE) -C .. test TEST_PATTERN='^(lab7|lab8|core)[.]'
 
 report:
 	$(MAKE) -C report

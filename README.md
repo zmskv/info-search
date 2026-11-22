@@ -8,21 +8,39 @@
 
 ## Сборка и тесты
 
-Команды выполняются из корня репозитория. Нужны Python 3.10+, Make,
-компиляторы C11 и C++17 на POSIX little-endian, а также запущенный Docker
-с Compose. `make setup` устанавливает PyMongo, CMake и Matplotlib в локальное
-окружение `lab7-8/build/venv`. `make test` запускает восемь юнит-тестов
-C++17 через CTest и интеграционные проверки командной строки и HTTP.
+Команды выполняются из корня репозитория. Для тестов нужны компиляторы
+C11 и C++17 на POSIX little-endian, Make, Python 3.10+ с заголовками и
+библиотекой CPython, а также `curl` для HTTP-проверки. `make setup`
+создаёт окружения для приложения и тестов. `make test` собирает и
+запускает все 39 сценариев C++17 через CTest.
 
 ```sh
 make setup
-make
 make test
+make test TEST_LABEL='Поисковый робот'
 ```
 
-Протоколы находятся в `lab7-8/unit_results.txt` и в каждом
-`test_results.txt`. Для запуска только юнит-тестов используйте
-`make -C lab7-8 unit`.
+Юнит-тесты вызывают функции напрямую. Для работ с реализацией на Python
+тестовые программы на C++ вызывают исходные модули через CPython C API
+или запускают их CLI. Робот проверяется на подставных ответах HTTP и базе
+`mongomock`. Для HTTP-проверки поиска CTest запускает локальный сервис на
+свободном порту. Docker и доступ к Интернету для прогона не нужны.
+
+В таблице указаны названия меток CTest и исходники тестов.
+
+| Метка CTest | Исходники |
+| --- | --- |
+| ЛР 1. Добыча корпуса документов | [crawler_test.cpp](tests/crawler_test.cpp#L6) |
+| ЛР 2. Поисковый робот | [crawler_test.cpp](tests/crawler_test.cpp#L65) |
+| ЛР 3. Токенизация | [analysis_test.cpp](tests/analysis_test.cpp#L10) |
+| ЛР 4. Стемминг | [analysis_test.cpp](tests/analysis_test.cpp#L54) |
+| ЛР 5. Закон Ципфа | [analysis_test.cpp](tests/analysis_test.cpp#L80) |
+| ЛР 6. Оценка качества поиска | [analysis_test.cpp](tests/analysis_test.cpp#L133) |
+| ЛР 7. Булев индекс | [Юнит-тесты ядра](lab7-8/tests/index_test.cpp), [тесты CLI](tests/search_cli_test.cpp#L137) |
+| ЛР 8. Булев поиск | [Юнит-тесты ядра](lab7-8/tests/index_test.cpp), [тесты CLI и HTTP](tests/search_cli_test.cpp#L169) |
+
+Общий [протокол CTest](tests/test_results.txt) охватывает все работы. Команда `make -C lab7-8 unit` запускает только
+юнит-тесты ядра, а `make -C lab7-8 test` проверяет ЛР 7–8 целиком.
 
 ## База и поиск на полном корпусе
 

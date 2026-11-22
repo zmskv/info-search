@@ -1,7 +1,6 @@
-test_counts_order_and_zipf (__main__.FrequencyTests.test_counts_order_and_zipf) ... ok
-test_empty_corpus_fails_with_message (__main__.FrequencyTests.test_empty_corpus_fails_with_message) ... ok
+CTest / C++17
 
-----------------------------------------------------------------------
-Ran 2 tests in 0.057s
+lab5.ranks_and_frequencies	Passed	0.04 sec
+lab5.empty_corpus	Passed	0.04 sec
 
-OK
+100% tests passed out of 2

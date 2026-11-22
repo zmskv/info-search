@@ -75,7 +75,7 @@
 python main.py                        # whole corpus, statistics
 python main.py --limit 1000           # first 1000 documents
 python main.py --text "text to tokenize"
-python test_main.py                   # unit checks
+make -C .. test TEST_PATTERN=lab3     # C++ tests from lab3/
 \end{lstlisting}
 
 \subsection{Пример работы}
@@ -175,8 +175,8 @@ python test_main.py                   # unit checks
 \end{itemize}
 
 \subsection{Тестирование}
-Файл \texttt{test\_main.py} содержит 18 проверок правил (пунктуация, \enquote{ё},
-ударение, составные слова, тире с пробелами, диапазоны, числа с разделителями,
-сокращения, инициалы, римские цифры, ссылки и почта) и проверки параметров
-\texttt{split\_}\allowbreak\texttt{compounds}, \texttt{lower}, \texttt{punct}. Все проверки
-проходят (\texttt{python test\_main.py} печатает \texttt{ok}).
+Тесты на C++17 запускаются через CTest. Они проверяют 18 примеров
+токенизации, пустой ввод, типы токенов и параметры
+\texttt{split\_compounds}, \texttt{lower}, \texttt{punct}.
+Оба сценария \texttt{lab3.tokens} и \texttt{lab3.options} прошли.
+Полный протокол находится в \texttt{tests/test\_results.txt}.

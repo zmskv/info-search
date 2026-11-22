@@ -1,0 +1,5 @@
+-r ../lab1/requirements.txt
+-r ../lab2/requirements.txt
+# mongomock 4.3 handles the PyMongo 4.10 bulk-write interface.
+pymongo>=4.10,<4.11
+mongomock>=4.3,<5

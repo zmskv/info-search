@@ -1,9 +1,8 @@
-test_empty_top_and_fixed_precision_denominator (__main__.MetricPipelineTests.test_empty_top_and_fixed_precision_denominator) ... ok
-test_full_cli_run (__main__.MetricPipelineTests.test_full_cli_run) ... ok
-test_metrics_on_known_order (__main__.MetricPipelineTests.test_metrics_on_known_order) ... ok
-test_missing_judgment_is_rejected (__main__.MetricPipelineTests.test_missing_judgment_is_rejected) ... ok
+CTest / C++17
 
-----------------------------------------------------------------------
-Ran 4 tests in 0.312s
+lab6.known_ranking	Passed	0.06 sec
+lab6.empty_and_short_ranking	Passed	0.10 sec
+lab6.full_pool	Passed	0.06 sec
+lab6.missing_judgment	Passed	0.05 sec
 
-OK
+100% tests passed out of 4
