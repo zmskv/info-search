@@ -71,7 +71,6 @@ public:
     Value call(std::initializer_list<Value> args = {}) const;
     std::string text() const;
     long integer() const;
-    double number() const;
     bool truth() const;
     std::size_t size() const;
 

@@ -166,12 +166,6 @@ long Value::integer() const {
     return result;
 }
 
-double Value::number() const {
-    double result = PyFloat_AsDouble(object);
-    python_error();
-    return result;
-}
-
 bool Value::truth() const {
     int result = PyObject_IsTrue(object);
     python_error();

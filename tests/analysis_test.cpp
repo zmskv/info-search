@@ -1,7 +1,5 @@
 #include "support.hpp"
 
-#include <array>
-#include <cmath>
 #include <utility>
 
 namespace tests {
@@ -105,78 +103,12 @@ void zipf(std::string_view test) {
     }
 }
 
-constexpr std::array systems{"boolean_prefer_exact", "mongo_text", "title_cosine",
-                             "boolean_exact", "boolean_stem"};
-
-Value evaluate_fixture(const fs::path &tmp, const std::string &script,
-                       std::string_view ranking, std::string_view candidates,
-                       std::string_view labels) {
-    const fs::path pool = tmp / "pool.json";
-    const fs::path qrels = tmp / "qrels.tsv";
-    std::string runs;
-    for (std::string_view system : systems) {
-        if (!runs.empty()) runs += ',';
-        runs += "\"" + std::string(system) + "\":" + std::string(ranking);
-    }
-    write(pool, R"({"documents":3,"queries":[{"id":"01","query":"запрос","runs":{)"
-                + runs + "},\"candidates\":" + std::string(candidates) + "}]}");
-    write(qrels, "qid\tdoc\tgrade\n" + std::string(labels));
-    auto run = python(tmp, {script, "score", "--pool", pool.string(), "--qrels", qrels.string()});
-    run.success();
-    return json(run.out).get("mean").get(systems.front());
-}
-
-void close_to(const Value &actual, double expected, std::string_view metric) {
-    require(std::abs(actual.number() - expected) < 1e-12, metric);
-}
-
-// ЛР 6. Оценка качества поиска
-void metrics(std::string_view test) {
-    Temporary tmp;
-    const std::string script = (repository / "lab6/evaluate.py").string();
-    if (test == "lab6.known_ranking") {
-        auto result = evaluate_fixture(tmp.path(), script, R"(["a","b","c"])",
-             R"({"a":"A","b":"B","c":"C"})", "01\ta\t1\n01\tb\t3\n01\tc\t2\n").get("3");
-        const double dcg = 1 + 7 / std::log2(3) + 3.0 / 2;
-        close_to(result.get("P"), 2.0 / 3, "P@3");
-        close_to(result.get("DCG"), dcg, "DCG@3");
-        close_to(result.get("NDCG"), dcg / (7 + 3 / std::log2(3) + 1.0 / 2), "NDCG@3");
-        close_to(result.get("ERR"), 1.0 / 8 + 7.0 / 8 * 7 / 8 / 2 + 7.0 / 8 * 1 / 8 * 3 / 8 / 3, "ERR@3");
-    } else if (test == "lab6.empty_and_short_ranking") {
-        auto empty = evaluate_fixture(tmp.path(), script, "[]", R"({"a":"A"})", "01\ta\t0\n");
-        equals_json(empty.get("5"), R"({"P":0,"DCG":0,"NDCG":0,"ERR":0})");
-        auto short_run = evaluate_fixture(tmp.path(), script, R"(["a"])", R"({"a":"A"})", "01\ta\t3\n");
-        close_to(short_run.get("5").get("P"), 0.2, "Precision denominator changed");
-    } else if (test == "lab6.full_pool") {
-        auto run = python(tmp.path(), {script, "score"});
-        run.success();
-        auto result = json(run.out);
-        require(result.get("documents").integer() == 30000 && result.get("queries").integer() == 30 &&
-                result.get("per_query").size() == 30 && result.get("judgments").integer() > 250,
-                "Incorrect size of the evaluation pool");
-        for (auto system : systems) {
-            for (auto cutoff : {"1", "3", "5"}) {
-                double v = result.get("mean").get(system).get(cutoff).get("NDCG").number();
-                require(v >= 0 && v <= 1, "NDCG outside [0, 1]");
-            }
-        }
-        equals(result, json(read(repository / "lab6/metrics.json")));
-    } else if (test == "lab6.missing_judgment") {
-        const auto qrels = tmp.path() / "missing.tsv";
-        write(qrels, "qid\tdoc\tgrade\n");
-        auto run = python(tmp.path(), {script, "score", "--qrels", qrels.string()});
-        require(run.status != 0, "Incomplete annotations were accepted");
-        contains(run.err, "Расхождения пула и разметки");
-    } else {
-        require(false, "Unknown lab 6 test");
-    }
-}
-}  // namespace
+} 
 
 void analysis(std::string_view test) {
     if (test.substr(0, 5) == "lab3.") tokenizer(test);
     else if (test.substr(0, 5) == "lab4.") stemmer(test);
     else if (test.substr(0, 5) == "lab5.") zipf(test);
-    else metrics(test);
+    else require(false, "Unknown analysis test");
 }
-}  // namespace tests
+}  

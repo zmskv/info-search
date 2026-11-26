@@ -23,8 +23,6 @@ add_lab_tests(lab4 "ЛР 4. Стемминг"
     nouns verbs mixed_tokens stemmer_limits)
 add_lab_tests(lab5 "ЛР 5. Закон Ципфа"
     ranks_and_frequencies empty_corpus)
-add_lab_tests(lab6 "ЛР 6. Оценка качества поиска"
-    known_ranking empty_and_short_ranking full_pool missing_judgment)
 add_lab_tests(lab7 "ЛР 7. Булев индекс"
     catalog_and_counts rejected_corrupt_index atomic_index_build empty_catalog)
 add_lab_tests(lab8 "ЛР 8. Булев поиск"

@@ -35,5 +35,4 @@ indexes:
 
 reports:
 	$(MAKE) -C lab3-5/report
-	$(MAKE) -C lab6/report
 	$(MAKE) -C lab7-8/report

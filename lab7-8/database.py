@@ -64,7 +64,6 @@ def import_corpus(client, folders):
             pending.clear()
     if pending:
         db_collection.bulk_write(pending, ordered=False)
-    db_collection.create_index([("text", "text")], default_language="none", name="article_text")
     result = inspect(client)
     if result["documents"] != len(paths):
         raise ValueError("Число загруженных документов не совпадает с корпусом")

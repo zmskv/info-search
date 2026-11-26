@@ -3,7 +3,6 @@
 | Работа | Реализация | Отчёт | Исходник |
 | --- | --- | --- | --- |
 | 3–5. Токенизация, стемминг и закон Ципфа | [Токенизатор](lab3/main.py), [стеммер](lab4/stemmer.py), [частоты](lab5/main.py) | [PDF](lab3-5/lab3-5_report.pdf) | [LaTeX](lab3-5/report/report.tex) |
-| 6. Оценка качества поиска | [evaluate.py](lab6/evaluate.py) | [PDF](lab6/lab6_report.pdf) | [LaTeX](lab6/report/report.tex) |
 | 7–8. Булев индекс и булев поиск | [lab7-8](lab7-8/) | [PDF](lab7-8/lab7-8_report.pdf) | [LaTeX](lab7-8/report/report.tex) |
 
 ## Сборка и тесты
@@ -12,7 +11,7 @@
 C11 и C++17 на POSIX little-endian, Make, Python 3.10+ с заголовками и
 библиотекой CPython, а также `curl` для HTTP-проверки. `make setup`
 создаёт окружения для приложения и тестов. `make test` собирает и
-запускает все 39 сценариев C++17 через CTest.
+запускает все 35 сценариев C++17 через CTest.
 
 ```sh
 make setup
@@ -35,7 +34,6 @@ make test TEST_LABEL='Поисковый робот'
 | ЛР 3. Токенизация | [analysis_test.cpp](tests/analysis_test.cpp#L10) |
 | ЛР 4. Стемминг | [analysis_test.cpp](tests/analysis_test.cpp#L54) |
 | ЛР 5. Закон Ципфа | [analysis_test.cpp](tests/analysis_test.cpp#L80) |
-| ЛР 6. Оценка качества поиска | [analysis_test.cpp](tests/analysis_test.cpp#L133) |
 | ЛР 7. Булев индекс | [Юнит-тесты ядра](lab7-8/tests/index_test.cpp), [тесты CLI](tests/search_cli_test.cpp#L137) |
 | ЛР 8. Булев поиск | [Юнит-тесты ядра](lab7-8/tests/index_test.cpp), [тесты CLI и HTTP](tests/search_cli_test.cpp#L169) |
 
@@ -85,18 +83,14 @@ printf '%s\n' 'Берёза берёзы берёзой' | python3 lab4/stemmer.
 python3 lab7-8/benchmark.py
 ```
 
-## Воспроизведение графика, метрик и отчётов
+## Воспроизведение графика и отчётов
 
 ```sh
 lab7-8/build/venv/bin/python lab5/main.py \
   --corpus lab1/corpus/wikipedia --corpus lab7-8/build/synthetic \
   --csv lab5/build/frequencies.csv --plot lab5/report/zipf.pdf
-lab7-8/build/venv/bin/python lab6/evaluate.py pool > /tmp/mai-ir-pool.json
-python3 lab6/evaluate.py score --pool /tmp/mai-ir-pool.json
 make reports
 ```
 
-`python3 lab6/evaluate.py score` пересчитывает метрики по сохранённому
-пулу и разметке, даже когда кластер выключен. Для сборки PDF нужен
-XeLaTeX с `fontspec`, `babel` и русской локалью, `amsmath`, `geometry`,
+Для сборки PDF нужен XeLaTeX с `fontspec`, `babel` и русской локалью, `amsmath`, `geometry`,
 `booktabs`, `caption`, `graphicx`, `hyperref`, `indentfirst`, `setspace` и Times New Roman.

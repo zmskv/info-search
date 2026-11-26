@@ -91,7 +91,7 @@ class Crawler:
     def next_item(self):
         flt = {"state": "new"}
         if self.limit and self.docs.estimated_document_count() >= self.limit:
-            flt["refresh"] = True  # corpus is full: only refresh what we already have
+            flt["refresh"] = True 
         return self.queue.find_one(flt, sort=[("tries", ASCENDING), ("added", ASCENDING)])
 
     def crawl_one(self, url):

@@ -1,8 +1,0 @@
-CTest / C++17
-
-lab6.known_ranking	Passed	0.06 sec
-lab6.empty_and_short_ranking	Passed	0.10 sec
-lab6.full_pool	Passed	0.06 sec
-lab6.missing_judgment	Passed	0.05 sec
-
-100% tests passed out of 4

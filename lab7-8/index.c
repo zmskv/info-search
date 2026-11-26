@@ -4,8 +4,6 @@
 #include <string.h>
 #include <sys/types.h>
 
-/* The file starts with these 8 bytes, then an LE mode, document count and
-   length-prefixed UTF-8 (title, URL) records. The term count follows. */
 static const char magic[] = "MAIIR01";
 
 void fail(const char *message) {
@@ -29,7 +27,6 @@ static void write_bytes(FILE *file, const void *data, size_t bytes) {
     if (bytes && fwrite(data, 1, bytes, file) != bytes) fail("cannot write index");
 }
 
-/* Bulk I/O of fixed-width integers is used on little-endian hosts. */
 static uint32_t read32(FILE *file) {
     uint32_t value;
     read_bytes(file, &value, sizeof value);
