@@ -1,5 +1,3 @@
-"""Import and inspect the course corpus through the MongoDB query router."""
-
 import argparse
 import json
 import os

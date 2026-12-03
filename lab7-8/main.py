@@ -1,5 +1,3 @@
-"""UTF-8 corpus reader and CLI / HTTP adapter for the C search engine."""
-
 import argparse
 import html
 import json
