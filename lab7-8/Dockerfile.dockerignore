@@ -1,0 +1,15 @@
+**
+!lab3/
+!lab4/
+!lab7-8/
+lab3/**
+lab4/**
+lab7-8/**
+!lab3/main.py
+!lab4/stemmer.py
+!lab7-8/main.py
+!lab7-8/Makefile
+!lab7-8/engine.c
+!lab7-8/index.c
+!lab7-8/index.h
+!lab7-8/search.c

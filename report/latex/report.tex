@@ -1,0 +1,28 @@
+% !TeX program = xelatex
+\documentclass[12pt,a4paper]{article}
+\input{style}
+\input{results}
+\usepackage{csquotes,listings,longtable}
+\newcommand{\MYhref}[2]{\href{#1}{#2}}
+\setlength{\LTcapwidth}{\textwidth}
+\lstset{basicstyle=\footnotesize\ttfamily,breaklines=true,columns=fullflexible,
+        keepspaces=true,showstringspaces=false}
+\setcounter{tocdepth}{1}
+\hypersetup{pdftitle={Информационный поиск. Отчёт по лабораторным работам}}
+\renewcommand{\contentsname}{Содержание}
+\begin{document}
+\input{sections/title}
+\tableofcontents
+\vspace{1.5em}
+\input{sections/introduction}
+\input{sections/lab1}
+\input{sections/lab2}
+\input{sections/lab3}
+\input{sections/lab4}
+\input{sections/lab5}
+\setcounter{section}{6}
+\input{sections/lab7}
+\input{sections/lab8}
+\input{sections/conclusion}
+\input{sources}
+\end{document}

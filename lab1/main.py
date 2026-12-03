@@ -11,17 +11,16 @@ API = "https://ru.wikipedia.org/w/api.php"
 session = requests.Session()
 session.headers["User-Agent"] = "info-search-lab1/1.0 (student corpus; zmskvxd@gmail.com)"
 JUNK = "style, sup.reference, table, .mw-editsection, .navbox, .hatnote, .thumb, .reflist, .noprint, ol.references"
-MIN_CHARS = 1000  # skip stubs
+MIN_CHARS = 1000 
 
 
 def api(**params):
-    """GET to MediaWiki API with retries; raises after 5 failures."""
     for attempt in range(5):
         try:
             r = session.get(API, params={"format": "json", "formatversion": 2, **params}, timeout=30)
             if r.status_code == 200:
                 return r.json()
-            if r.status_code == 429:  # rate limited: obey Retry-After
+            if r.status_code == 429: 
                 time.sleep(int(r.headers.get("Retry-After", 10)))
                 continue
         except (requests.RequestException, ValueError):
@@ -31,13 +30,11 @@ def api(**params):
 
 
 def random_pages(n=500):
-    """Random non-redirect articles from the main namespace: [(pageid, title)]."""
     data = api(action="query", list="random", rnnamespace=0, rnfilterredir="nonredirects", rnlimit=n)
     return [(p["id"], p["title"]) for p in data["query"]["random"]]
 
 
 def extract_text(html):
-    """Article HTML -> plain text of paragraphs and headings (no tables, refs, navboxes)."""
     soup = BeautifulSoup(html, "html.parser")
     for tag in soup.select(JUNK):
         tag.decompose()
@@ -45,14 +42,13 @@ def extract_text(html):
 
 
 def download(page, folder):
-    """Fetch one article, save .html and .json; returns True if saved."""
     pageid, title = page
     path = folder / str(pageid)
     if path.with_suffix(".json").exists():
         return False
     try:
         parse = api(action="parse", pageid=pageid, prop="text", disableeditsection=1)["parse"]
-    except (RuntimeError, KeyError):  # failed or deleted page: skip, don't kill the crawl
+    except (RuntimeError, KeyError): 
         return False
     html, text = parse["text"], extract_text(parse["text"])
     if len(text) < MIN_CHARS:

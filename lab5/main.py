@@ -1,5 +1,3 @@
-"""Frequency ranks and comparison with Zipf's law on the lab 1 corpus."""
-
 import argparse
 from collections import Counter
 import csv

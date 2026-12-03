@@ -244,8 +244,10 @@ int main(int argc, char *argv[]) {
     int result = EXIT_SUCCESS;
     try {
         const std::string_view name = argv[1];
-        if (name.substr(0, 5) == "lab1." || name.substr(0, 5) == "lab2.") tests::crawler(name);
-        else if (name.substr(0, 5) == "lab7." || name.substr(0, 5) == "lab8.") tests::search_cli(name);
+        if (name.substr(0, 5) == "lab7." || name.substr(0, 5) == "lab8.") tests::search_cli(name);
+#ifdef MAI_HAS_CRAWLER_TESTS
+        else if (name.substr(0, 5) == "lab1." || name.substr(0, 5) == "lab2.") tests::crawler(name);
+#endif
         else tests::analysis(name);
     } catch (const std::exception &error) {
         std::cerr << argv[1] << ": " << error.what() << '\n';

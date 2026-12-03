@@ -1,5 +1,3 @@
-"""Russian suffix stemmer and the shared normalization for index and search."""
-
 import re
 from runpy import run_path
 import sys

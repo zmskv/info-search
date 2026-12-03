@@ -1,0 +1,20 @@
+services:
+  search:
+    build:
+      context: ..
+      dockerfile: lab7-8/Dockerfile
+    ports:
+      - "127.0.0.1:${LAB8_HTTP_PORT:-8080}:8080"
+    volumes:
+      - type: bind
+        source: ./build/stem.idx
+        target: /indexes/stem.idx
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./build/exact.idx
+        target: /indexes/exact.idx
+        read_only: true
+        bind:
+          create_host_path: false

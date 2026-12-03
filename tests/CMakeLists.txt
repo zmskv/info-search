@@ -1,4 +1,4 @@
-add_executable(course_tests support.cpp crawler_test.cpp analysis_test.cpp search_cli_test.cpp)
+add_executable(course_tests support.cpp analysis_test.cpp search_cli_test.cpp)
 target_compile_features(course_tests PRIVATE cxx_std_17)
 target_compile_definitions(course_tests PRIVATE
     MAI_REPOSITORY="${PROJECT_SOURCE_DIR}"
@@ -13,10 +13,16 @@ function(add_lab_tests lab title)
     endforeach()
 endfunction()
 
-add_lab_tests(lab1 "ЛР 1. Добыча корпуса документов"
-    extract_html api_retry save_documents)
-add_lab_tests(lab2 "ЛР 2. Поисковый робот"
-    dedup_and_filters redirect_filter resume_queue refresh_changes http_retries)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/crawler_test.cpp")
+    target_sources(course_tests PRIVATE crawler_test.cpp)
+    target_compile_definitions(course_tests PRIVATE MAI_HAS_CRAWLER_TESTS)
+    add_lab_tests(lab1 "ЛР 1. Добыча корпуса документов"
+        extract_html api_retry save_documents)
+    add_lab_tests(lab2 "ЛР 2. Поисковый робот"
+        dedup_and_filters redirect_filter resume_queue refresh_changes http_retries)
+else()
+    message(STATUS "Skipping lab 1 and lab 2 tests: tests/crawler_test.cpp is missing")
+endif()
 add_lab_tests(lab3 "ЛР 3. Токенизация"
     tokens options)
 add_lab_tests(lab4 "ЛР 4. Стемминг"

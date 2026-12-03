@@ -1,6 +1,7 @@
 import argparse
 import hashlib
 import logging
+import os
 import signal
 import sys
 import threading
@@ -67,7 +68,6 @@ class Crawler:
         return rp
 
     def wanted(self, url):
-        """Same domain, /wiki/ article path, not in a service namespace, allowed by robots.txt."""
         p = urlparse(url)
         if p.netloc != self.domain or not p.path.startswith("/wiki/"):
             return False
@@ -191,7 +191,8 @@ if __name__ == "__main__":
     handlers = [logging.StreamHandler()] + ([logging.FileHandler(lg["file"], encoding="utf-8")] if lg.get("file") else [])
     logging.basicConfig(level=lg.get("level", "INFO"), format="%(asctime)s %(levelname)s %(message)s", handlers=handlers)
     d = cfg["db"]
-    db = MongoClient(d["host"], d["port"], serverSelectionTimeoutMS=5000)[d["database"]]
+    host = os.environ.get("LAB2_MONGO_HOST", d["host"])
+    db = MongoClient(host, d["port"], serverSelectionTimeoutMS=5000)[d["database"]]
     if a.stats:
         stats(db, cfg)
         sys.exit()

@@ -1,0 +1,400 @@
+\labsection{Поисковый робот}
+
+\subsection{Задание}
+
+Необходимо написать поисковый робот --- компонент обкачки документов, используя
+любой язык программирования.
+
+\begin{itemize}
+    \item Единственным аргументом поисковому роботу подаётся путь до
+    yaml-конфига, содержащий:
+    \begin{itemize}
+        \item данные для базы данных в секции \texttt{db};
+        \item данные для робота в секции \texttt{logic}: задержка между
+        обкачкой страницы;
+        \item любые другие данные, необходимые для реализации логики
+        поискового робота.
+    \end{itemize}
+    \item Сохранять в базе данных (например, MongoDB) документы со следующими
+    полями:
+    \begin{itemize}
+        \item url, нормализованный;
+        \item \enquote{сырой} html-текст документа;
+        \item название источника;
+        \item дата обкачки документа в формате Unix time stamp.
+    \end{itemize}
+    \item Поисковый робот можно остановить в любой момент, и при повторном
+    запуске робот должен начать с того документа, с которого он остановился.
+    \item Периодически он должен уметь переобкачивать документы, которые уже
+    есть в базе, но только в том случае, если они изменились.
+\end{itemize}
+
+
+
+
+\subsection{Описание}
+
+\subsubsection{Источник данных}
+Робот обкачивает русские Викиновости (\texttt{ru.wikinews.org}) --- новостной
+проект на движке MediaWiki, того же, что и Википедия из первой лабораторной
+работы. В отличие от первой работы, статьи здесь не выбираются случайно через
+API, а обходятся по ссылкам: робот загружает обычные HTML-страницы
+\texttt{/wiki/<название>} в том виде, в каком их получает браузер
+(\enquote{сырой} HTML со всей вёрсткой). Авторизация не нужна. Запросы
+отправляются с идентифицирующим \texttt{User-Agent} (с адресом для связи), как
+требуют правила Викимедиа, файл \texttt{robots.txt} сайта соблюдается.
+
+\subsubsection{Общее устройство}
+Робот --- программа \texttt{main.py} на Python 3 (библиотеки \texttt{requests},
+\texttt{BeautifulSoup}, \texttt{pymongo}, \texttt{PyYAML}); вся логика --- один
+класс \texttt{Crawler}. Единственный аргумент программы --- путь до YAML-конфига.
+Хранилище --- MongoDB, две коллекции: \texttt{documents} (обкачанные документы)
+и \texttt{documents\_queue} (очередь URL).
+
+Алгоритм --- обход в ширину:
+\begin{enumerate}
+    \item в очередь добавляются стартовые URL (главная страница);
+    \item из очереди берётся самый старый необработанный URL, страница
+    загружается;
+    \item документ сохраняется в \texttt{documents};
+    \item из тела статьи извлекаются ссылки; подходящие URL, которых ещё нет в
+    очереди, добавляются в неё;
+    \item URL помечается обработанным, выдерживается пауза, шаг 2 повторяется,
+    пока очередь не опустеет или не будет достигнут лимит документов.
+\end{enumerate}
+
+\subsubsection{Конфигурация}
+В конфиге три обязательные секции: \texttt{db} (подключение к MongoDB),
+\texttt{logic} (параметры робота) и \texttt{source} (источник: название, домен,
+стартовые URL, закрытые пространства имён); необязательная секция
+\texttt{logging}.
+
+\begin{lstlisting}
+db:
+  host: localhost
+  port: 27017
+  database: wikinews
+  collection: documents        # queue lives in "<collection>_queue"
+
+logic:
+  user_agent: "info-search-lab2/1.0 (student crawler; <e-mail>)"
+  delay_between_requests: 1.0  # seconds between requests
+  max_documents: 30000         # 0 = no limit
+  refresh_interval_days: 7     # re-check documents older than this
+  retry_attempts: 3            # HTTP-level retries and attempts per URL
+  timeout_seconds: 30
+
+source:
+  name: Wikinews
+  domain: ru.wikinews.org
+  seeds: [<main page URL>]
+  skip_namespaces: [<Category, Special, Talk, User, File, ...>]
+
+logging: {level: INFO, file: crawler.log}
+\end{lstlisting}
+
+\subsubsection{Схема данных в MongoDB}
+Коллекция \texttt{documents}, один документ на страницу:
+
+\noindent\begin{tabular}{|p{4.6cm}|p{10.2cm}|}
+\hline
+Поле & Описание \\ \hline
+\texttt{url} & нормализованный канонический URL; уникальный индекс \\ \hline
+\texttt{html\_content} & \enquote{сырой} HTML страницы \\ \hline
+\texttt{source} & название источника (\texttt{Wikinews}) \\ \hline
+\texttt{crawl\_timestamp} & дата обкачки, Unix time stamp \\ \hline
+\texttt{content\_hash} & MD5 текста статьи (для проверки изменений) \\ \hline
+\texttt{title}, \texttt{content\_length}, \texttt{text\_length} & заголовок,
+размер сырого HTML в байтах, длина текста статьи в символах \\ \hline
+\texttt{status\_code}, \texttt{last\_modified} & код ответа и заголовок
+\texttt{Last-Modified} (нужен для условного запроса при переобкачке) \\ \hline
+\texttt{history} & предыдущие версии изменившихся документов (хэш и дата) \\ \hline
+\end{tabular}
+
+Коллекция \texttt{documents\_queue}, одна запись на URL: \texttt{\_id} --- URL,
+\texttt{state} (\texttt{new} / \texttt{done} / \texttt{failed} / \texttt{error}),
+\texttt{tries} (число неудачных попыток), \texttt{refresh} (URL взят на
+переобкачку), \texttt{added} и \texttt{done\_at} (время постановки в очередь и
+обработки).
+
+\subsubsection{Очередь URL и защита от повторных загрузок}
+\begin{itemize}
+    \item \textbf{Нормализация.} Схема приводится к \texttt{https}, хост ---
+    к нижнему регистру, отбрасываются фрагмент (\texttt{\#...}) и query,
+    пробелы заменяются на \texttt{\_}, процентное кодирование приводится к
+    единому виду. Ссылки \texttt{/wiki/A\%20B} и \texttt{/wiki/A\_B} ---
+    один и тот же URL.
+    \item \textbf{Очередь хранится в MongoDB}, \texttt{\_id} записи --- сам
+    URL, добавление идёт через \texttt{upsert} с \texttt{\$setOnInsert}.
+    Поэтому URL попадает в очередь один раз за всё время жизни базы, а не
+    только за один запуск. Для документов дополнительно создан уникальный индекс
+    по \texttt{url}.
+    \item \textbf{Фильтр ссылок.} Берутся только ссылки из тела статьи
+    (\texttt{\#mw-content-text}; меню и подвал сайта не обходятся) на домен
+    \texttt{ru.wikinews.org} с путём \texttt{/wiki/}. Служебные пространства
+    имён (Категория, Служебная, Обсуждение, Участник, Файл, Шаблон и т.\,д.)
+    исключены. Просто отбросить все URL с двоеточием нельзя: заголовки
+    новостей часто содержат двоеточие (<<Александр Егоров: Нам не пришлось
+    что-то выдумывать>>), поэтому сравнивается именно префикс до двоеточия со
+    списком пространств имён из конфига.
+    \item \textbf{robots.txt} загружается один раз при старте (нашим
+    \texttt{User-Agent}) и проверяется при добавлении URL в очередь.
+    \item \textbf{Канонические URL.} Если страница открылась по алиасу или
+    перенаправлению, документ сохраняется под URL из
+    \texttt{<link rel="canonical">}, а этот канонический URL помечается в очереди
+    обработанным, чтобы страница не загружалась дважды.
+    \item \textbf{Порядок обхода} --- FIFO по полю \texttt{added}; URL, на
+    которых были сбои, уходят в конец очереди (сортировка по \texttt{tries}).
+\end{itemize}
+
+\subsubsection{Обработка ошибок HTTP}
+Ни одна ошибка одной страницы не прерывает обкачку:
+
+\noindent\begin{tabular}{|p{5.2cm}|p{10cm}|}
+\hline
+Ситуация & Реакция \\ \hline
+200, \texttt{text/html} & документ сохраняется \\ \hline
+304 Not Modified & документ не изменился, обновляется только
+\texttt{crawl\_timestamp} \\ \hline
+404, 410 и другие 4xx & URL помечается \texttt{failed} и больше не
+запрашивается \\ \hline
+200, но не HTML & \texttt{failed} \\ \hline
+429, 5xx & библиотека \texttt{urllib3} повторяет запрос
+\texttt{retry\_attempts} раз с нарастающей паузой (1, 2, 4~с), заголовок
+\texttt{Retry-After} учитывается \\ \hline
+таймаут, обрыв соединения, 429/5xx после всех повторов & \texttt{tries}
+увеличивается, URL уходит в конец очереди; после \texttt{retry\_attempts}
+неудач --- состояние \texttt{error}, при следующем запуске такие URL
+возвращаются в очередь \\ \hline
+\end{tabular}
+
+\subsubsection{Возобновление работы}
+Контрольная точка --- сама очередь. URL получает состояние \texttt{done} только
+после того, как документ записан в базу. Поэтому робот можно остановить в любой
+момент: \texttt{Ctrl+C} или \texttt{SIGTERM} (робот дозагружает текущую
+страницу и выходит; повторный сигнал завершает его сразу), а при аварийном
+завершении (даже \texttt{kill -9}) теряется максимум одна страница --- она
+останется в состоянии \texttt{new} и будет загружена заново. При повторном
+запуске робот берёт из очереди необработанные URL и продолжает с того места, где
+остановился; стартовые URL добавляются идемпотентно.
+
+\subsubsection{Переобкачка изменившихся документов}
+При каждом запуске URL в состоянии \texttt{done}, обкачанные более
+\path{refresh_interval_days} дней назад, возвращаются в очередь с признаком
+\texttt{refresh}. Запуск робота по расписанию (например, \texttt{cron}) даёт
+периодическую переобкачку. Для таких страниц отправляется условный запрос
+\texttt{If-Modified-Since} (значение берётся из сохранённого
+\texttt{Last-Modified}):
+\begin{itemize}
+    \item 304 --- обновляется только \texttt{crawl\_timestamp};
+    \item 200 --- сравнивается MD5-хэш \emph{текста статьи}. Хэш считается не
+    от всего HTML, поскольку в странице MediaWiki есть служебные данные
+    (отчёт парсера, время генерации), которые могут меняться без изменения
+    статьи. Совпал --- обновляется только дата; не совпал --- документ
+    перезаписывается, а прежние хэш и дата добавляются в \texttt{history}.
+\end{itemize}
+Когда число документов достигло \texttt{max\_documents}, робот берёт из очереди
+только URL на переобкачку и новые страницы не загружает.
+
+\subsubsection{Проверка}
+Пять автотестов на C++17 запускаются через CTest из корня репозитория:
+\begin{lstlisting}
+make test TEST_PATTERN=lab2
+\end{lstlisting}
+Робот
+работает с подставной HTTP-сессией и MongoDB в памяти (\texttt{mongomock}).
+Проверены обход с
+дедупликацией и фильтрацией ссылок (категории, внешние домены, query, заголовок
+с двоеточием), перенаправление в закрытое пространство имён (документ не сохраняется); остановка посреди обкачки с последующим продолжением (каждый URL
+загружается ровно один раз), переобкачка (изменившийся документ получает
+запись в \texttt{history}, неизменившийся --- нет), ошибки HTTP (404,
+503, обрыв соединения). Все пять сценариев прошли. Протокол записан
+в \texttt{tests/test\_results.txt}. Кроме того, выполнен контрольный прогон по живому сайту
+\texttt{ru.wikinews.org} в три этапа: первичная обкачка до 100 документов;
+<<перезапуск>> с продолжением из очереди до 200 документов; переобкачка всех
+документов, у которых срок давности принудительно считался истёкшим.
+
+\subsubsection{Статистика контрольного прогона}
+Значения получены командой \texttt{python3 main.py config.yaml -{}-stats} и по
+логу прогона; задержка между запросами 1~с.
+
+\noindent\begin{tabular}{|p{6.4cm}|p{8.4cm}|}
+\hline
+Показатель & Значение \\ \hline
+Количество документов & 200 \\ \hline
+Размер \enquote{сырых} данных & 25{,}1 МБ \\ \hline
+Размер выделенного текста & 1{,}5 МБ \\ \hline
+Средний размер документа & 125{,}7 КБ \\ \hline
+Средний объём текста в документе & 7{,}5 КБ \\ \hline
+Скорость обкачки & 100 док.\ за 119~с и 100 док.\ за 139~с
+($\approx$0{,}78 док/с, $\approx$1{,}3~с на документ) \\ \hline
+Ошибки HTTP и сбои соединения & 0 \\ \hline
+URL в очереди после 200 документов & 222 обработано, 3497 ожидают \\ \hline
+Из них адреса-алиасы (канонический URL другой) & 22 из 222 \\ \hline
+Повторная загрузка при перезапуске & 0 (каждый URL запрошен один раз) \\ \hline
+Переобкачка 200 документов & 178 ответов 304, 22 ответа 200 с тем же
+хэшем, изменившихся 0 \\ \hline
+\end{tabular}
+
+Очередь после 200 документов насчитывает уже около 3700 адресов: обход по
+ссылкам из тела статьи быстро выходит за пределы стартовой страницы, так что
+лимит в 30000 документов достижим. Страницы-алиасы --- в основном ссылки на
+перенаправления: например, заголовок с запятой и без неё ведёт на один и тот же
+документ; в таких случаях сохраняется ровно один документ под каноническим
+URL. Если канонический URL указывает в закрытое пространство имён (например,
+перенаправление в категорию), документ не сохраняется.
+
+Для всего корпуса статистика получается той же командой по базе после полной
+обкачки:
+
+\begin{center}\texttt{python3 main.py config.yaml -{}-stats}\end{center}
+
+
+
+
+\subsection{Исходный код}
+Программа \texttt{main.py} состоит из класса \texttt{Crawler} и вспомогательных
+функций. Основные части: \texttt{normalize} (нормализация URL),
+\texttt{wanted} (фильтр ссылок), \texttt{enqueue}, \texttt{requeue}, \texttt{next\_item}
+(очередь), \texttt{crawl\_one} (загрузка и сохранение одной страницы),
+\texttt{finish} (учёт результата) и \texttt{run} (основной цикл).
+
+Нормализация URL (\texttt{SAFE} --- символы, которые MediaWiki не кодирует в заголовках) и фильтр ссылок (домен, путь, пространство имён, robots.txt):
+
+\begin{lstlisting}[language=Python]
+def normalize(url, base=None):
+    p = urlparse(urljoin(base, url) if base else url)
+    path = unquote(p.path).replace(' ', '_')
+    return 'https://' + p.netloc.lower() + quote(path, safe=SAFE)
+
+def wanted(self, url):
+    p = urlparse(url)
+    if p.netloc != self.domain or not p.path.startswith('/wiki/'):
+        return False
+    title = unquote(p.path[len('/wiki/'):])
+    ns, colon, rest = title.partition(':')
+    return (not (colon and ns in self.skip)
+            and self.robots.can_fetch(self.ua, url))
+\end{lstlisting}
+
+Очередь в MongoDB: добавление без повторов, выбор следующего URL, возврат в
+очередь устаревших документов:
+
+\begin{lstlisting}[language=Python]
+def enqueue(self, urls):
+    now = time.time()
+    ops = [UpdateOne({"_id": u}, {"$setOnInsert": {"state": "new",
+           "tries": 0, "refresh": False, "added": now}}, upsert=True)
+           for u in set(urls) if self.wanted(u)]
+    if ops:
+        self.queue.bulk_write(ops, ordered=False)
+
+def next_item(self):
+    flt = {"state": "new"}
+    if self.limit and self.docs.estimated_document_count() >= self.limit:
+        flt["refresh"] = True      # corpus is full: only refresh
+    return self.queue.find_one(
+        flt, sort=[("tries", ASCENDING), ("added", ASCENDING)])
+
+def requeue(self):
+    cutoff = int(time.time() - self.refresh_days * 86400)
+    self.queue.update_many({"state": "done", "done_at": {"$lt": cutoff}},
+        {"$set": {"state": "new", "tries": 0, "refresh": True}})
+    self.queue.update_many({"state": "error"},
+        {"$set": {"state": "new", "tries": 0}})
+\end{lstlisting}
+
+Загрузка одной страницы: условный запрос, разбор ошибок HTTP, хэш текста
+статьи, запись документа с историей версий:
+
+\begin{lstlisting}[language=Python]
+def crawl_one(self, url):
+    old = self.docs.find_one({"url": url}, {"html_content": 0})
+    headers = ({"If-Modified-Since": old["last_modified"]}
+               if old and old.get("last_modified") else {})
+    try:
+        r = self.session.get(url, headers=headers, timeout=self.timeout)
+    except requests.RequestException:
+        return "error"
+    if r.status_code == 304:                    # not modified
+        self.docs.update_one({"url": url},
+            {"$set": {"crawl_timestamp": int(time.time())}})
+        return "done"
+    if r.status_code == 429 or r.status_code >= 500:
+        return "error"                          # retry later
+    if r.status_code != 200 or "text/html" not in r.headers.get(
+            "Content-Type", ""):
+        return "failed"                         # never retry
+    soup = BeautifulSoup(r.text, "html.parser")
+    body = soup.select_one("#mw-content-text") or soup
+    text = body.get_text(" ", strip=True)
+    h = hashlib.md5(text.encode()).hexdigest()
+    ...                                         # canonical URL, see src
+    if old and old["content_hash"] == h:        # same text: only the date
+        self.docs.update_one({"url": doc_url},
+            {"$set": {"crawl_timestamp": now}})
+    else:
+        update = {"$set": {"url": doc_url, "html_content": r.text,
+                  "source": self.name, "crawl_timestamp": now,
+                  "content_hash": h, ...}}
+        if old:                                 # changed: keep history
+            update["$push"] = {"history": {
+                "content_hash": old["content_hash"],
+                "crawl_timestamp": old["crawl_timestamp"]}}
+        self.docs.update_one({"url": doc_url}, update, upsert=True)
+    self.enqueue(normalize(a["href"], url) for a in body.select("a[href]"))
+    return "done"
+\end{lstlisting}
+
+Основной цикл и остановка по сигналу (очередь в базе --- контрольная точка):
+
+\begin{lstlisting}[language=Python]
+def run(self):
+    self.requeue()
+    self.enqueue(normalize(s) for s in self.seeds)
+    while not self.stop.is_set():
+        item = self.next_item()
+        if not item:
+            break
+        self.finish(item, self.crawl_one(item["_id"]))
+        self.stop.wait(self.delay)    # returns at once on Ctrl+C
+\end{lstlisting}
+
+
+\subsection{Выводы}
+Выполнив вторую лабораторную работу по курсу \enquote{Информационный поиск}, я
+написал поискового робота для русских Викиновостей. Основное, что я узнал
+нового:
+
+\begin{itemize}
+    \item устройство краулера на практике: очередь URL, нормализация адресов,
+    обход в ширину, вежливые задержки, \texttt{robots.txt}, идентифицирующий
+    \texttt{User-Agent};
+    \item очередь удобно хранить в самой базе данных: тогда она одновременно
+    защищает от повторных загрузок (\texttt{upsert} по URL) и служит
+    контрольной точкой --- остановить робота можно в любой момент, не заводя
+    отдельного файла состояния;
+    \item ошибки HTTP нужно делить на постоянные (404, не-HTML) и временные
+    (429, 5xx, таймауты): первые не повторяются, вторые откладываются в конец
+    очереди с ограничением числа попыток, и ни одна не должна останавливать
+    всю обкачку;
+    \item переобкачка по изменению: условный запрос \texttt{If-Modified-Since}
+    экономит трафик, а сравнение хэша текста статьи позволяет не переписывать
+    неизменившиеся документы и хранить историю версий изменившихся;
+    \item реальность внесла поправки: заголовки новостей содержат двоеточие,
+    поэтому служебные страницы (\texttt{Категория:}, \texttt{Служебная:}, \dots)
+    нельзя отсеивать по одному символу --- понадобился список пространств
+    имён; одна и та же страница доступна по нескольким адресам, поэтому
+    документы хранятся под каноническим URL (в контрольном прогоне такими
+    оказались 22 из 222 адресов);
+    \item «сырой» HTML страницы Викиновостей в 17 раз больше полезного текста
+    (125{,}7 КБ против 7{,}5 КБ на документ), что нужно учитывать при выборе
+    хранилища и при построении индекса.
+\end{itemize}
+
+Викиновости открыты для автоматического доступа при соблюдении
+правил (идентифицирующий \texttt{User-Agent}, \texttt{robots.txt}, пауза между
+запросами), поэтому для робота выбран именно этот источник. Скорость обкачки
+упирается в паузу между запросами (1~с): корпус из десятков тысяч документов
+набирается за часы. Собранные документы с датами обкачки и историей версий
+будут использоваться в следующих лабораторных работах для построения индекса.

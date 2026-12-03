@@ -5,7 +5,6 @@
 namespace tests {
 namespace {
 
-// ЛР 3. Токенизация
 void tokenizer(std::string_view test) {
     Scope module(repository / "lab3/main.py");
     auto tokenize = module.get("tokenize");
@@ -49,7 +48,6 @@ void tokenizer(std::string_view test) {
     }
 }
 
-// ЛР 4. Стемминг
 void stemmer(std::string_view test) {
     const std::string script = (repository / "lab4/stemmer.py").string();
     Temporary tmp;
@@ -75,7 +73,6 @@ void stemmer(std::string_view test) {
     require(run.out == expected, "Unexpected stems: " + run.out);
 }
 
-// ЛР 5. Закон Ципфа
 void zipf(std::string_view test) {
     Temporary tmp;
     const fs::path corpus = tmp.path() / "corpus";
