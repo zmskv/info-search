@@ -17,7 +17,8 @@ sys.path.insert(0, str(ROOT.parent / "lab4"))
 from stemmer import terms
 
 ENGINE = ROOT / "build/engine"
-CORPUS = ROOT.parent / "lab1/corpus/wikipedia"
+CORPUS_ROOT = ROOT.parent / "lab1/corpus"
+CORPUS_FOLDERS = (CORPUS_ROOT / "wikipedia", CORPUS_ROOT / "nplus1")
 INDEX = ROOT / "build/stem.idx"
 U32 = struct.Struct("<I")
 PARTS = re.compile(r'("(?:[^"]*)"|«[^»]*»|["«»]|&&|\|\||[&|!()]|(?<!\w)(?:AND|OR|NOT)(?!\w))')
@@ -308,7 +309,7 @@ def main():
             except PyMongoError as error:
                 raise ValueError(str(error)) from error
         else:
-            paths = list(docs(args.corpus or [CORPUS]))
+            paths = list(docs(args.corpus or CORPUS_FOLDERS))
             result = build(file_records(paths), len(paths), args.index, args.mode)
         print(json.dumps(result))
         return

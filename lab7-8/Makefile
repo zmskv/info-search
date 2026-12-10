@@ -1,6 +1,8 @@
 CC ?= cc
 CFLAGS ?= -std=c11 -O3 -Wall -Wextra -Wpedantic
 PYTHON ?= $(firstword $(wildcard $(CURDIR)/build/venv/bin/python) python3)
+# Let the CLI select both sources unless the caller supplies CORPUS.
+INDEX_CORPUS_ARGS := $(if $(CORPUS),--corpus "$(CORPUS)")
 CORPUS ?= ../lab1/corpus/wikipedia
 INDEX ?= build/stem.idx
 
@@ -12,10 +14,10 @@ build/engine: engine.c index.c index.h search.c
 	$(CC) $(CFLAGS) -D_POSIX_C_SOURCE=200809L -o $@ engine.c index.c search.c
 
 index: build/engine
-	$(PYTHON) main.py build --corpus "$(CORPUS)" --index "$(INDEX)"
+	$(PYTHON) main.py build $(INDEX_CORPUS_ARGS) --index "$(INDEX)"
 
 exact: build/engine
-	$(PYTHON) main.py build --corpus "$(CORPUS)" --index build/exact.idx --mode exact
+	$(PYTHON) main.py build $(INDEX_CORPUS_ARGS) --index build/exact.idx --mode exact
 
 synthetic:
 	$(PYTHON) synthetic.py --corpus "$(CORPUS)" --out build/synthetic

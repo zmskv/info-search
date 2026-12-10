@@ -1,25 +1,25 @@
 \section{Описание}
 
-\subsection{Источник данных}
-Робот обкачивает русские Викиновости (\texttt{ru.wikinews.org}) --- новостной
-проект на движке MediaWiki, того же, что и Википедия из первой лабораторной
-работы. В отличие от первой работы, статьи здесь не выбираются случайно через
-API, а обходятся по ссылкам: робот загружает обычные HTML-страницы
-\texttt{/wiki/<название>} в том виде, в каком их получает браузер
-(\enquote{сырой} HTML со всей вёрсткой). Авторизация не нужна. Запросы
-отправляются с идентифицирующим \texttt{User-Agent} (с адресом для связи), как
-требуют правила Викимедиа, файл \texttt{robots.txt} сайта соблюдается.
+\subsection{Источники данных}
+Робот обходит два источника. Для Викиновостей (\texttt{ru.wikinews.org})
+стартовый URL ведёт на главную страницу MediaWiki. Для научно-популярного
+издания N~+~1 (\texttt{nplus1.ru}) стартовые адреса извлекаются из открытой
+RSS-ленты~\cite{nplus1-rss}. Робот запрашивает HTML каждой новости,
+извлекает текст и сохраняет исходную страницу в MongoDB. Оба источника
+доступны без ключа API. Запросы отправляются с идентифицирующим
+\texttt{User-Agent}; при обходе учитываются \texttt{robots.txt} и пауза между
+запросами.
 
 \subsection{Общее устройство}
 Робот --- программа \texttt{main.py} на Python 3 (библиотеки \texttt{requests},
-\texttt{BeautifulSoup}, \texttt{pymongo}, \texttt{PyYAML}); вся логика --- один
+\texttt{BeautifulSoup}, \texttt{pymongo}, \texttt{PyYAML}); обход реализует
 класс \texttt{Crawler}. Единственный аргумент программы --- путь до YAML-конфига.
 Хранилище --- MongoDB, две коллекции: \texttt{documents} (обкачанные документы)
 и \texttt{documents\_queue} (очередь URL).
 
 Алгоритм --- обход в ширину:
 \begin{enumerate}
-    \item в очередь добавляются стартовые URL (главная страница);
+    \item в очередь добавляются стартовые URL из конфига и RSS;
     \item из очереди берётся самый старый необработанный URL, страница
     загружается;
     \item документ сохраняется в \texttt{documents};
@@ -30,16 +30,17 @@ API, а обходятся по ссылкам: робот загружает о
 \end{enumerate}
 
 \subsection{Конфигурация}
-В конфиге три обязательные секции: \texttt{db} (подключение к MongoDB),
-\texttt{logic} (параметры робота) и \texttt{source} (источник: название, домен,
-стартовые URL, закрытые пространства имён); необязательная секция
-\texttt{logging}.
+Подключение к MongoDB задаётся в \texttt{db}. Секция \texttt{logic}
+содержит параметры обхода, \texttt{sources} --- список источников.
+Для источника можно задать стартовые страницы, RSS, префикс пути,
+селектор тела статьи и лимит документов. Параметры журнала хранятся
+в \texttt{logging}.
 
 \begin{lstlisting}
 db:
   host: localhost
   port: 27017
-  database: wikinews
+  database: corpus
   collection: documents        # queue lives in "<collection>_queue"
 
 logic:
@@ -50,11 +51,17 @@ logic:
   retry_attempts: 3            # HTTP-level retries and attempts per URL
   timeout_seconds: 30
 
-source:
-  name: Wikinews
-  domain: ru.wikinews.org
-  seeds: [<main page URL>]
-  skip_namespaces: [<Category, Special, Talk, User, File, ...>]
+sources:
+  - name: N + 1
+    domain: nplus1.ru
+    rss: https://nplus1.ru/rss
+    path_prefix: /news/
+    content_selector: '.n1_material:not([id])'
+    max_documents: 100
+  - name: Wikinews
+    domain: ru.wikinews.org
+    seeds: [<main page URL>]
+    skip_namespaces: [<Category, Special, Talk, User, File, ...>]
 
 logging: {level: INFO, file: crawler.log}
 \end{lstlisting}
@@ -66,8 +73,8 @@ logging: {level: INFO, file: crawler.log}
 \hline
 Поле & Описание \\ \hline
 \texttt{url} & нормализованный канонический URL; уникальный индекс \\ \hline
-\texttt{html\_content} & \enquote{сырой} HTML страницы \\ \hline
-\texttt{source} & название источника (\texttt{Wikinews}) \\ \hline
+\texttt{html\_content}, \texttt{text} & исходный HTML и выделенный текст страницы \\ \hline
+\texttt{source} & название источника (\texttt{N + 1} или \texttt{Wikinews}) \\ \hline
 \texttt{crawl\_timestamp} & дата обкачки, Unix time stamp \\ \hline
 \texttt{content\_hash} & MD5 текста статьи (для проверки изменений) \\ \hline
 \texttt{title}, \texttt{content\_length}, \texttt{text\_length} & заголовок,
@@ -95,9 +102,10 @@ logging: {level: INFO, file: crawler.log}
     Поэтому URL попадает в очередь один раз за всё время жизни базы, а не
     только за один запуск. Для документов дополнительно создан уникальный индекс
     по \texttt{url}.
-    \item \textbf{Фильтр ссылок.} Берутся только ссылки из тела статьи
-    (\texttt{\#mw-content-text}; меню и подвал сайта не обходятся) на домен
-    \texttt{ru.wikinews.org} с путём \texttt{/wiki/}. Служебные пространства
+    \item \textbf{Фильтр ссылок.} Робот берёт ссылки из тела статьи
+    и оставляет адреса текущего домена с разрешённым префиксом.
+    Для Викиновостей это \texttt{/wiki/}, для N~+~1 --- \texttt{/news/}.
+    Служебные пространства Викиновостей
     имён (Категория, Служебная, Обсуждение, Участник, Файл, Шаблон и т.\,д.)
     исключены. Просто отбросить все URL с двоеточием нельзя: заголовки
     новостей часто содержат двоеточие (<<Александр Егоров: Нам не пришлось
@@ -116,7 +124,7 @@ logging: {level: INFO, file: crawler.log}
 \subsection{Обработка ошибок HTTP}
 Ни одна ошибка одной страницы не прерывает обкачку:
 
-\begin{tabular}{|p{5.2cm}|p{10cm}|}
+\begin{tabular}{|p{5cm}|p{10cm}|}
 \hline
 Ситуация & Реакция \\ \hline
 200, \texttt{text/html} & документ сохраняется \\ \hline
@@ -145,9 +153,9 @@ logging: {level: INFO, file: crawler.log}
 остановился; стартовые URL добавляются идемпотентно.
 
 \subsection{Переобкачка изменившихся документов}
-При каждом запуске URL в состоянии \texttt{done}, обкачанные более
-\texttt{refresh\_interval\_days} дней назад, возвращаются в очередь с признаком
-\texttt{refresh}. Запуск робота по расписанию (например, \texttt{cron}) даёт
+При запуске робот возвращает в очередь адреса со статусом \texttt{done}
+и датой обкачки старше \path{refresh_interval_days} дней. Им присваивается
+признак \texttt{refresh}. Запуск робота по расписанию (например, \texttt{cron}) даёт
 периодическую переобкачку. Для таких страниц отправляется условный запрос
 \texttt{If-Modified-Since} (значение берётся из сохранённого
 \texttt{Last-Modified}):
@@ -159,12 +167,12 @@ logging: {level: INFO, file: crawler.log}
     статьи. Совпал --- обновляется только дата; не совпал --- документ
     перезаписывается, а прежние хэш и дата добавляются в \texttt{history}.
 \end{itemize}
-Когда число документов достигло \texttt{max\_documents}, робот берёт из очереди
-только URL на переобкачку и новые страницы не загружает.
+Лимит \texttt{max\_documents} считается отдельно для каждого источника.
+После достижения лимита робот выбирает из очереди этого домена только
+адреса на переобкачку.
 
 \subsection{Проверка}
-Пять автотестов на C++17 запускаются через CTest командой
-\texttt{make test TEST\_PATTERN=lab2} из корня репозитория. Робот
+В первоначальном прогоне через CTest проверены пять сценариев. Робот
 работает с подставной HTTP-сессией и MongoDB в памяти (\texttt{mongomock}).
 Проверены обход с
 дедупликацией и фильтрацией ссылок (категории, внешние домены, query, заголовок
@@ -177,7 +185,7 @@ logging: {level: INFO, file: crawler.log}
 <<перезапуск>> с продолжением из очереди до 200 документов; переобкачка всех
 документов, у которых срок давности принудительно считался истёкшим.
 
-\subsection{Статистика контрольного прогона}
+\subsection{Статистика контрольного прогона Викиновостей}
 Значения получены командой \texttt{python3 main.py config.yaml -{}-stats} и по
 логу прогона; задержка между запросами 1~с.
 
@@ -207,9 +215,26 @@ URL в очереди после 200 документов & 222 обработа
 URL. Если канонический URL указывает в закрытое пространство имён (например,
 перенаправление в категорию), документ не сохраняется.
 
-Для всего корпуса статистика получается той же командой по базе после полной
-обкачки:
+\subsection{Проверка двух источников в MongoDB}
+Для демонстрации оба источника обошли с ограничением до десяти документов
+на источник. В коллекции \texttt{corpus.documents} получено восемь новостей
+N~+~1 и десять страниц Викиновостей. В RSS было десять ссылок, восемь из
+которых относились к разделу \texttt{/news/}. В MongoDB сохранён HTML,
+полученный отдельным HTTP-запросом для каждого документа.
 
-\begin{center}\texttt{python3 main.py config.yaml -{}-stats}\end{center}
+Из корня проекта сводку по источникам можно вывести командой
+
+\begin{lstlisting}
+python3 lab2/main.py lab2/config.yaml --stats
+\end{lstlisting}
+
+Тот же подсчёт выполняется в \texttt{mongosh} в базе \texttt{corpus}.
+
+\begin{lstlisting}
+db.documents.aggregate([
+  { $group: { _id: "$source", documents: { $sum: 1 } } },
+  { $sort: { _id: 1 } }
+])
+\end{lstlisting}
 
 \pagebreak

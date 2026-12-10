@@ -15,9 +15,9 @@ def normalize(url, base=None):
 
 def wanted(self, url):
     p = urlparse(url)
-    if p.netloc != self.domain or not p.path.startswith('/wiki/'):
+    if p.netloc != self.domain or not p.path.startswith(self.path_prefix):
         return False
-    title = unquote(p.path[len('/wiki/'):])
+    title = unquote(p.path[len(self.path_prefix):])
     ns, colon, rest = title.partition(':')
     return (not (colon and ns in self.skip)
             and self.robots.can_fetch(self.ua, url))
@@ -36,17 +36,18 @@ def enqueue(self, urls):
         self.queue.bulk_write(ops, ordered=False)
 
 def next_item(self):
-    flt = {"state": "new"}
-    if self.limit and self.docs.estimated_document_count() >= self.limit:
+    flt = {**self.queue_domain, "state": "new"}
+    count = self.docs.count_documents({"source": self.name})
+    if self.limit and count >= self.limit:
         flt["refresh"] = True      # corpus is full: only refresh
     return self.queue.find_one(
         flt, sort=[("tries", ASCENDING), ("added", ASCENDING)])
 
 def requeue(self):
     cutoff = int(time.time() - self.refresh_days * 86400)
-    self.queue.update_many({"state": "done", "done_at": {"$lt": cutoff}},
+    self.queue.update_many({**self.queue_domain, "state": "done", "done_at": {"$lt": cutoff}},
         {"$set": {"state": "new", "tries": 0, "refresh": True}})
-    self.queue.update_many({"state": "error"},
+    self.queue.update_many({**self.queue_domain, "state": "error"},
         {"$set": {"state": "new", "tries": 0}})
 \end{lstlisting}
 
@@ -72,8 +73,9 @@ def crawl_one(self, url):
             "Content-Type", ""):
         return "failed"                         # never retry
     soup = BeautifulSoup(r.text, "html.parser")
-    body = soup.select_one("#mw-content-text") or soup
-    text = body.get_text(" ", strip=True)
+    bodies = soup.select(self.content_selector or "#mw-content-text")
+    text = " ".join(body.get_text(" ", strip=True)
+                    for body in bodies or [soup])
     h = hashlib.md5(text.encode()).hexdigest()
     ...                                         # canonical URL, see src
     if old and old["content_hash"] == h:        # same text: only the date
@@ -81,23 +83,25 @@ def crawl_one(self, url):
             {"$set": {"crawl_timestamp": now}})
     else:
         update = {"$set": {"url": doc_url, "html_content": r.text,
-                  "source": self.name, "crawl_timestamp": now,
+                           "source": self.name, "text": text, "crawl_timestamp": now,
                   "content_hash": h, ...}}
         if old:                                 # changed: keep history
             update["$push"] = {"history": {
                 "content_hash": old["content_hash"],
                 "crawl_timestamp": old["crawl_timestamp"]}}
         self.docs.update_one({"url": doc_url}, update, upsert=True)
-    self.enqueue(normalize(a["href"], url) for a in body.select("a[href]"))
+    self.enqueue(normalize(a["href"], doc_url)
+                 for body in bodies for a in body.select("a[href]"))
     return "done"
 \end{lstlisting}
 
+\noindent\begin{minipage}{\linewidth}
 Основной цикл и остановка по сигналу (очередь в базе --- контрольная точка):
 
 \begin{lstlisting}[language=Python]
 def run(self):
     self.requeue()
-    self.enqueue(normalize(s) for s in self.seeds)
+    self.enqueue(self.seed_urls())
     while not self.stop.is_set():
         item = self.next_item()
         if not item:
@@ -105,11 +109,11 @@ def run(self):
         self.finish(item, self.crawl_one(item["_id"]))
         self.stop.wait(self.delay)    # returns at once on Ctrl+C
 \end{lstlisting}
+\end{minipage}
 
-\pagebreak
 \section{Выводы}
 Выполнив вторую лабораторную работу по курсу \enquote{Информационный поиск}, я
-написал поискового робота для русских Викиновостей. Основное, что я узнал
+написал поискового робота для Викиновостей и N~+~1. Основное, что я узнал
 нового:
 
 \begin{itemize}
@@ -138,11 +142,7 @@ def run(self):
     хранилища и при построении индекса.
 \end{itemize}
 
-Викиновости открыты для автоматического доступа при соблюдении
-правил (идентифицирующий \texttt{User-Agent}, \texttt{robots.txt}, пауза между
-запросами), поэтому для робота выбран именно этот источник. Скорость обкачки
-упирается в паузу между запросами (1~с): корпус из десятков тысяч документов
-набирается за часы. Собранные документы с датами обкачки и историей версий
-будут использоваться в следующих лабораторных работах для построения индекса.
-
-\pagebreak
+Робот сохранил в общей коллекции MongoDB исходный HTML, выделенный текст,
+канонические адреса и время обкачки для обоих источников. Раздельные
+лимиты по доменам сохраняют независимость обхода. Поле \texttt{source}
+позволяет проверить состав базы одной агрегацией.

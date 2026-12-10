@@ -1,71 +1,30 @@
-\usepackage[a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm,footskip=10mm]{geometry}
-\usepackage{fontspec}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Libertinus Serif}}
-\IfFontExistsTF{Courier New}{\setmonofont{Courier New}[Scale=0.88]}{\setmonofont{DejaVu Sans Mono}[Scale=0.84]}
-\usepackage{babel}
-\babelprovide[main,import]{russian}
-\usepackage{amsmath,array,booktabs,caption,graphicx,indentfirst,setspace}
-\usepackage[hidelinks]{hyperref}
-\hypersetup{pdflang={ru},pdfauthor={П. А. Земсков}}
-\onehalfspacing
-\setlength{\parindent}{12.5mm}
-\setlength{\parskip}{0pt}
-\setlength{\emergencystretch}{2em}
-\renewcommand{\arraystretch}{1.12}
-\DeclareCaptionLabelSeparator{gostdash}{\space\textendash\space}
-\captionsetup{hypcap=false,labelsep=gostdash,font={normalsize,singlespacing}}
-\captionsetup[table]{name=Таблица,singlelinecheck=false,justification=raggedright}
-\captionsetup[figure]{name=Рисунок,justification=centering}
-\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+% Оформление кафедры из MAI-IR/report_pattern. Расширения ниже нужны для сводного отчёта.
+\usepackage{cmap}
+\PassOptionsToPackage{unicode,hidelinks,bookmarksopen,bookmarksopenlevel=0}{hyperref}
+\usepackage{styles/log-style}
+\usepackage{booktabs,caption,tabularx}
+\hypersetup{pdftitle={Информационный поиск. Лабораторные работы № 1–5, 7 и 8},
+  pdfauthor={П. А. Земсков},pdflang={ru}}
+\lstset{xleftmargin=1.6em,numbersep=7pt,numberstyle=\scriptsize,
+  escapechar=,keepspaces=true}
+\captionsetup{font=small,hypcap=false}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\code}[1]{\texttt{#1}}
 
-\makeatletter
-\renewcommand{\section}{\@startsection{section}{1}{\parindent}%
-  {2.4ex plus 0.4ex}{1.1ex}{\normalfont\normalsize\bfseries}}
-\renewcommand{\subsection}{\@startsection{subsection}{2}{\parindent}%
-  {1.9ex plus 0.4ex}{0.8ex}{\normalfont\normalsize\bfseries}}
-\renewcommand{\subsubsection}{\@startsection{subsubsection}{3}{\parindent}%
-  {1.7ex plus 0.3ex}{0.7ex}{\normalfont\normalsize\bfseries}}
-\makeatother
-\newcommand{\labsection}[1]{\clearpage\section{#1}}
-\newcommand{\reportheading}[1]{%
+% В каждом отчёте нумерация разделов начинается с описания.
+\newcommand{\currentlab}{0}
+\renewcommand{\theHsection}{lab.\currentlab.\arabic{section}}
+\newcommand{\labheading}[2]{%
   \clearpage
-  \phantomsection
-  \addcontentsline{toc}{section}{#1}%
-  \section*{\makebox[\dimexpr\linewidth-2\parindent\relax][c]{#1}}%
+  \renewcommand{\currentlab}{#1}%
+  \setcounter{section}{0}%
+  \pdfbookmark[0]{ЛР #1. #2}{work.#1}%
+  \CWHeader{Лабораторная работа \textnumero\,#1\\[2pt]\enquote{#2}}%
+  \label{lab:#1}%
 }
-\newenvironment{reporttable}[2]{%
-  \par\addvspace{\medskipamount}\noindent
-  \begin{minipage}{\linewidth}
-  \singlespacing
-  \captionof{table}{#1}\label{#2}%
-  \centering
-}{%
-  \end{minipage}\par\addvspace{\medskipamount}
+\newcommand{\labentry}[2]{%
+  #1 & \hyperref[lab:#1]{#2} & \pageref{lab:#1} & & & \\[3pt]\hline
 }
-\newenvironment{reportfigure}[2]{%
-  \par\addvspace{\medskipamount}\noindent
-  \begin{minipage}{\linewidth}
-  \centering
-  \def\figuretitle{#1}\def\figurekey{#2}%
-}{%
-  \captionof{figure}{\figuretitle}\label{\figurekey}%
-  \end{minipage}\par\addvspace{\medskipamount}
-}
-
-\renewenvironment{thebibliography}[1]{%
-  \reportheading{СПИСОК ИСПОЛЬЗОВАННЫХ ИСТОЧНИКОВ}%
-  \list{\arabic{enumiv}}{%
-    \usecounter{enumiv}%
-    \setlength{\labelwidth}{1em}%
-    \setlength{\labelsep}{0.6em}%
-    \setlength{\leftmargin}{0pt}%
-    \setlength{\itemindent}{\dimexpr\parindent+\labelwidth+\labelsep\relax}%
-    \setlength{\itemsep}{0pt}%
-    \setlength{\parsep}{0pt}%
-  }%
-  \raggedright
-}{\endlist}
-
 \newcommand{\courseentry}{%
   \bibitem{course}
   Материалы курса «Информационный поиск» / МАИ // GitHub : сайт.
@@ -90,4 +49,29 @@
   URL: \url{https://github.com/toshunster/MAI-IR/blob/main/lesson-04/homework.md}
   (дата обращения: 21.11.2026).
 }
-\newcommand{\code}[1]{\texttt{#1}}
+
+\newcommand{\reportheading}[1]{%
+  \clearpage
+  \pdfbookmark[0]{#1}{conclusion}%
+  \CWHeader{#1}%
+}
+
+\newenvironment{reporttable}[2]{%
+  \par\addvspace{\medskipamount}\noindent
+  \begin{minipage}{\linewidth}
+  \captionof{table}{#1}\label{#2}%
+  \centering
+}{%
+  \end{minipage}\par\addvspace{\medskipamount}
+}
+\newenvironment{reportfigure}[2]{%
+  \par\addvspace{\medskipamount}\noindent
+  \begin{minipage}{\linewidth}
+  \centering
+  \def\figuretitle{#1}\def\figurekey{#2}%
+}{%
+  \captionof{figure}{\figuretitle}\label{\figurekey}%
+  \end{minipage}\par\addvspace{\medskipamount}
+}
+
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}

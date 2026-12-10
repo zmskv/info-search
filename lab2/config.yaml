@@ -1,7 +1,7 @@
 db:
   host: localhost
   port: 27017
-  database: wikinews
+  database: corpus
   collection: documents       
 
 logic:
@@ -12,17 +12,24 @@ logic:
   retry_attempts: 3            
   timeout_seconds: 30
 
-source:
-  name: Wikinews
-  domain: ru.wikinews.org
-  seeds:
-    - https://ru.wikinews.org/wiki/Заглавная_страница
-  skip_namespaces: [Медиа, Служебная, Обсуждение, Участник, Участница, Обсуждение участника,
-    Обсуждение участницы, Викиновости, Обсуждение Викиновостей, Файл, Обсуждение файла, Изображение,
-    MediaWiki, Обсуждение MediaWiki, Шаблон, Обсуждение шаблона, Справка, Обсуждение справки,
-    Категория, Обсуждение категории, Портал, Обсуждение портала, Комментарии,
-    Обсуждение комментариев, TimedText, TimedText talk, Модуль, Обсуждение модуля, Event,
-    Event talk, Special, Talk, User, File, Category, Template, Help]
+sources:
+  - name: N + 1
+    domain: nplus1.ru
+    rss: https://nplus1.ru/rss
+    path_prefix: /news/
+    content_selector: '.n1_material:not([id])'
+    max_documents: 100
+
+  - name: Wikinews
+    domain: ru.wikinews.org
+    seeds:
+      - https://ru.wikinews.org/wiki/Заглавная_страница
+    skip_namespaces: [Медиа, Служебная, Обсуждение, Участник, Участница, Обсуждение участника,
+      Обсуждение участницы, Викиновости, Обсуждение Викиновостей, Файл, Обсуждение файла, Изображение,
+      MediaWiki, Обсуждение MediaWiki, Шаблон, Обсуждение шаблона, Справка, Обсуждение справки,
+      Категория, Обсуждение категории, Портал, Обсуждение портала, Комментарии,
+      Обсуждение комментариев, TimedText, TimedText talk, Модуль, Обсуждение модуля, Event,
+      Event talk, Special, Talk, User, File, Category, Template, Help]
 
 logging:
   level: INFO
